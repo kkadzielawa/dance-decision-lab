@@ -1,0 +1,205 @@
+type CompatibilityType {
+  status: String!
+  compatible: Boolean!
+  reasonCodes: [String!]!
+  explanations: [String!]!
+  reasons: [String!]!
+  missingMandatoryStateAttributes: [String!]!
+  unsatisfiedEntryConditions: [String!]!
+  requiredPreparationTransitions: [PreparationTransitionType!]!
+  unknownAttributes: [String!]!
+  sharedTimingProfileIds: [String!]!
+}
+
+type CurriculumStatusType {
+  totalTransitions: Int!
+  verified: Int!
+  reviewed: Int!
+  draft: Int!
+  unverified: Int!
+}
+
+type DanceStateType {
+  id: String!
+  styleId: String!
+  timingProfileIds: [String!]!
+  figureId: String!
+  name: String!
+  description: String!
+  attributes: StateAttributesType!
+  terminal: Boolean!
+}
+
+type DanceStyleType {
+  id: String!
+  name: String!
+  description: String!
+  timingProfiles: [TimingProfileType!]!
+  startStateId: String!
+}
+
+type EntryConditionType {
+  id: String!
+  description: String!
+  mandatory: Boolean!
+  resolved: Boolean!
+  stateAttributeRequirements: JSON!
+}
+
+type FigureFamilyType {
+  id: String!
+  styleId: String!
+  name: String!
+  description: String!
+}
+
+type FigureType {
+  id: String!
+  styleId: String!
+  familyId: String!
+  name: String!
+  aliases: [String!]!
+  description: String!
+}
+
+type FollowerResponseType {
+  id: String!
+  expectedResponse: String!
+}
+
+type FootworkSequenceType {
+  id: String!
+  description: String!
+  leaderWeightTransfer: String!
+  followerWeightTransfer: String!
+}
+
+type GraphIntegrityType {
+  ok: Boolean!
+  nodeCount: Int!
+  relationshipCount: Int!
+  stateCount: Int!
+  transitionCount: Int!
+  verificationCounts: JSON!
+  compatibilityCounts: JSON!
+  unreachableStateIds: [String!]!
+  unreachableCompatibleStateIds: [String!]!
+  deadEndStateIds: [String!]!
+  duplicateSemanticStateGroups: JSON!
+  unresolvedMandatoryTransitionIds: [String!]!
+  unresolvedPhysicalTransitionIds: [String!]!
+  verifiedCurriculumEmpty: Boolean!
+  resolutionFailures: [String!]!
+  issues: [String!]!
+}
+
+type HandholdType {
+  leaderHand: String!
+  followerHand: String!
+  crossed: Boolean!
+  wrap: String!
+  orientation: String!
+}
+
+"""
+The `JSON` scalar type represents JSON values as specified by [ECMA-404](https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf).
+"""
+scalar JSON @specifiedBy(url: "https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf")
+
+type LeaderActionType {
+  id: String!
+  preparation: String!
+  action: String!
+}
+
+type PathSearchType {
+  paths: [PathType!]!
+  truncated: Boolean!
+}
+
+type PathType {
+  states: [DanceStateType!]!
+  transitions: [TransitionType!]!
+}
+
+type PreparationTransitionType {
+  id: String!
+  name: String!
+  sourceStateId: String!
+  destinationStateId: String!
+}
+
+type Query {
+  availableDances: [DanceStyleType!]!
+  states(danceStyleId: String!): [DanceStateType!]!
+  figureFamilies(danceStyleId: String!): [FigureFamilyType!]!
+  searchFigures(query: String!, danceStyleId: String!): [FigureType!]!
+  incomingTransitions(stateId: String!): [TransitionType!]!
+  outgoingTransitions(stateId: String!): [TransitionType!]!
+  transitionDetails(transitionId: String!): TransitionType
+  stateCompatibility(firstStateId: String!, secondStateId: String!): CompatibilityType!
+  transitionCompatibility(stateId: String!, transitionId: String!, mode: String! = "DRAFT"): TransitionOptionType
+  transitionOptions(stateId: String!, mode: String! = "DRAFT"): [TransitionOptionType!]!
+  validPaths(fromStateId: String!, toStateId: String!, maxDepth: Int! = 5, maxResults: Int! = 10, onlyVerified: Boolean! = true): PathSearchType!
+  curriculumVerificationStatus: CurriculumStatusType!
+  graphIntegrityDiagnostics: GraphIntegrityType!
+}
+
+type StateAttributesType {
+  leaderSupportingFoot: String!
+  leaderFreeFoot: String!
+  followerSupportingFoot: String!
+  followerFreeFoot: String!
+  relativeOrientation: String!
+  embraceConfiguration: String!
+  handholds: [HandholdType!]
+  walkingSystem: String!
+  relativeSlotPosition: String!
+  rotationDirection: String!
+  connectionDynamics: String!
+  momentum: String!
+  musicalCount: String!
+  timingPhase: String!
+  styleSpecific: JSON!
+}
+
+type TimingProfileType {
+  id: String!
+  name: String!
+  description: String!
+  beatsPerBar: Int
+  countLabels: [String!]!
+  phases: [String!]!
+}
+
+type TransitionOptionType {
+  transition: TransitionType!
+  compatibility: CompatibilityType!
+  available: Boolean!
+  availabilityReasonCodes: [String!]!
+}
+
+type TransitionType {
+  id: String!
+  name: String!
+  styleId: String!
+  timingProfileId: String!
+  sourceStateId: String!
+  destinationStateId: String!
+  source: DanceStateType!
+  destination: DanceStateType!
+  figure: FigureType!
+  kind: String!
+  executable: Boolean!
+  entryConditions: [EntryConditionType!]!
+  leaderAction: LeaderActionType!
+  followerResponse: FollowerResponseType!
+  footworkSequence: FootworkSequenceType!
+  timing: String!
+  difficulty: Int!
+  floorSpace: String!
+  commonMistakes: [String!]!
+  recoveryOptions: [String!]!
+  verificationStatus: String!
+  sourceIds: [String!]!
+}

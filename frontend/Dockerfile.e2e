@@ -1,0 +1,9 @@
+FROM mcr.microsoft.com/playwright:v1.49.1-jammy
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY index.html vite.config.ts vitest.config.ts tsconfig.json ./
+COPY src ./src
+COPY e2e ./e2e
+COPY playwright.config.ts ./playwright.config.ts
+CMD ["npm", "run", "test:e2e"]

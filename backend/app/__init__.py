@@ -1,0 +1,1 @@
+"""Dance Decision Lab application."""

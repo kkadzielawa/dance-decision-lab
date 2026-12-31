@@ -1,0 +1,23 @@
+services:
+  neo4j:
+    ports: !override []
+  api:
+    ports: !override []
+    environment:
+      CORS_ORIGINS: http://frontend:5173
+  frontend:
+    ports: !override []
+    environment:
+      VITE_GRAPHQL_URL: http://api:8000/graphql
+  e2e:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.e2e
+    environment:
+      PLAYWRIGHT_BASE_URL: http://frontend:5173
+      PLAYWRIGHT_API_URL: http://api:8000/graphql
+    depends_on:
+      frontend:
+        condition: service_healthy
+      api:
+        condition: service_healthy
